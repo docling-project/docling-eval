@@ -19,6 +19,31 @@
 
 Evaluate [Docling](https://github.com/docling-project/docling) on variety of datasets.
 
+## Installation
+
+Docling-eval needs Python 3.10 or later. Install it from PyPI:
+
+```shell
+pip install docling-eval
+```
+
+Optional extras:
+
+- `vlm`, to run the VLM pipeline: `pip install "docling-eval[vlm]"`
+- `hyperscalers`, to evaluate the Azure, AWS, Google and IBM cloud services: `pip install "docling-eval[hyperscalers]"`
+- `cvat_tools`, to work with CVAT annotations: `pip install "docling-eval[cvat_tools]"`
+
+For development, use [uv](https://docs.astral.sh/uv/):
+
+```shell
+git clone https://github.com/docling-project/docling-eval.git
+cd docling-eval
+uv sync
+uv run docling-eval --help
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run before a pull request.
+
 ## Features
 
 Evaluate docling on various datasets. You can use the cli
