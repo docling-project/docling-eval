@@ -296,6 +296,8 @@ class TableEvaluator(BaseEvaluator):
                             "TEDs_struct_content", table_id, doc_id, [table_evaluation]
                         )
 
+                    continue
+
                 table_struct_evaluations.append(table_evaluation)
                 if self._intermediate_evaluations_path:
                     self.save_intermediate_evaluations(
@@ -332,7 +334,9 @@ class TableEvaluator(BaseEvaluator):
             teds_struct.append(te.TEDS)
 
         dataset_evaluation = DatasetTableEvaluation(
-            evaluated_samples=len(table_evaluations),
+            evaluated_samples=len(
+                table_struct_evaluations if self._structure_only else table_evaluations
+            ),
             rejected_samples=rejected_samples,
             evaluations=table_evaluations,
             table_structure_evaluations=table_struct_evaluations,

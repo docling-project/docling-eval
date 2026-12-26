@@ -1,11 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import List
 
 import pytest
 from docling_core.types.doc.document import DoclingDocument, TableCell, TableData
 
 from docling_eval.datamodels.types import BenchMarkColumns, PredictionFormats
-from docling_eval.evaluators.table_evaluator import TableEvaluation, TableEvaluator
+from docling_eval.evaluators.table_evaluator import TableEvaluator
 
 
 def test_evaluate_tables():
@@ -283,11 +283,14 @@ def test_evaluate_tables():
     table_evaluator = TableEvaluator()
 
     # Evaluate equal tables
-    evaluations: List[TableEvaluation] = table_evaluator._evaluate_tables_in_documents(
-        doc_id="test", true_doc=doc, pred_doc=doc
-    )
-    assert len(evaluations) == 1
-    evaluation = evaluations[0]
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        futures, rejection = table_evaluator._evaluate_tables_in_documents(
+            executor, doc_id="test", true_doc=doc, pred_doc=doc
+        )
+        assert rejection is None
+        assert len(futures) == 1
+        evaluation = futures[0].result()
+    assert evaluation is not None
     assert evaluation.TEDS == 1.0
     assert evaluation.is_complex
 
