@@ -19,7 +19,6 @@ import numpy as np
 from datasets import Dataset, load_dataset
 from docling_core.types.doc.document import ContentLayer, DocItem, DoclingDocument
 from docling_core.types.doc.labels import DocItemLabel
-from docling_ibm_models.layoutmodel.labels import LayoutLabels
 from tqdm import tqdm  # type: ignore
 
 from docling_eval.datamodels.dataset_record import DatasetRecordWithPrediction
@@ -53,6 +52,27 @@ from docling_eval.utils.external_docling_document_loader import (
 from docling_eval.utils.utils import dict_get
 
 _log = logging.getLogger(__name__)
+
+# Canonical DLNv2 layout classes (previously in docling_ibm_models.layoutmodel.labels)
+_CANONICAL_LAYOUT_CATEGORIES: Dict[int, str] = {
+    0: "Caption",
+    1: "Footnote",
+    2: "Formula",
+    3: "List-item",
+    4: "Page-footer",
+    5: "Page-header",
+    6: "Picture",
+    7: "Section-header",
+    8: "Table",
+    9: "Text",
+    10: "Title",
+    11: "Document Index",
+    12: "Code",
+    13: "Checkbox-Selected",
+    14: "Checkbox-Unselected",
+    15: "Form",
+    16: "Key-Value Region",
+}
 
 
 def category_name_to_docitemlabel(category_name: str) -> DocItemLabel:
@@ -199,10 +219,11 @@ class PixelLayoutEvaluator(BaseEvaluator):
             If the label_mapping maps to None, this entry is omitted
 
         """
-        layout_labels = LayoutLabels()
-
         # Auxiliary mapping: DocItemLabel -> canonical_category_id
-        canonical_to_id: Dict[str, int] = layout_labels.canonical_to_int()
+        canonical_to_id: Dict[str, int] = {
+            cat_name: cat_id
+            for cat_id, cat_name in _CANONICAL_LAYOUT_CATEGORIES.items()
+        }
         label_to_id: Dict[DocItemLabel, int] = {
             DocItemLabel(cat_name.lower().replace(" ", "_").replace("-", "_")): cat_id
             for cat_name, cat_id in canonical_to_id.items()
@@ -227,7 +248,13 @@ class PixelLayoutEvaluator(BaseEvaluator):
 
         # Populate the matrix_id_to_name
         matrix_id_to_name: Dict[int, str] = {}  # The keys start from 0 to include BG
-        shifted_canonical: Dict[int, str] = layout_labels.shifted_canonical_categories()
+        shifted_canonical: Dict[int, str] = {
+            0: "Background",
+            **{
+                cat_id + 1: cat_name
+                for cat_id, cat_name in _CANONICAL_LAYOUT_CATEGORIES.items()
+            },
+        }
 
         # Notice: If label_mappings are provided we end up having more than 1 cat_id with the same name
         for shifted_cat_id, cat_name in shifted_canonical.items():
