@@ -13,10 +13,17 @@ from datasets import load_dataset
 from docling.datamodel.base_models import BoundingBox, Cluster
 from docling.utils.visualization import draw_clusters
 from docling_core.types.doc.document import DocItem, DoclingDocument, RefItem, TextItem
-from docling_ibm_models.reading_order.reading_order_rb import (
-    PageElement as ReadingOrderPageElement,
-)
-from docling_ibm_models.reading_order.reading_order_rb import ReadingOrderPredictor
+
+try:
+    from docling.models.postprocessing.reading_order_rb import (
+        PageElement as ReadingOrderPageElement,
+    )
+    from docling.models.postprocessing.reading_order_rb import ReadingOrderPredictor
+except ImportError:
+    from docling_ibm_models.reading_order.reading_order_rb import (
+        PageElement as ReadingOrderPageElement,
+    )
+    from docling_ibm_models.reading_order.reading_order_rb import ReadingOrderPredictor
 from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel
 from tqdm import tqdm  # type: ignore
